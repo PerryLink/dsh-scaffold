@@ -45,7 +45,7 @@ dsh plugin --profile <name> add dsh-scaffold
 
 它是库，不是插件：不挂插件行、不注册命令或工具、不自己发起 I/O，也没有浏览器半；被消费的只有 import。
 
-> **命名与包名。** 本项目曾用名 `@perrylink/dsh-plugin-kit`，现名 **`dsh-scaffold`**，旧仓只作指针／备份。npm 发布名是 `dsh-scaffold`；裸名 `dsh-scaffold` 属于另一个无关项目——装它不会装到本包。
+> **命名与包名。** 本项目曾用名 `@perrylink/dsh-plugin-kit`，现名 **`dsh-scaffold`**，旧仓只作指针／备份。npm 发布名是 `dsh-scaffold`；旧名 `@perrylink/dsh-plugin-kit` 已归档，只作迁移指针——装旧名不会装到本包。
 
 ```text
 消费插件 ──import──▶ seam · gates · shared · verify

@@ -41,7 +41,7 @@ A per-project audit of 20+ plugins found every repository hand-rolling the same 
 
 It is a library, not a plugin: it mounts no plugin row, registers no command or tool, starts no I/O of its own, and has no browser half; all a consumer takes is an import.
 
-> **Name and package name.** This project used to be `@perrylink/dsh-plugin-kit` and is now **`dsh-scaffold`**; the old repo is a pointer/backup only. The npm publish name is `dsh-scaffold`; the bare name `dsh-scaffold` belongs to a different, unrelated project — installing it does not install this package.
+> **Name and package name.** This project used to be `@perrylink/dsh-plugin-kit` and is now **`dsh-scaffold`**; the old repo is a pointer/backup only. The npm publish name is `dsh-scaffold`; the old name `@perrylink/dsh-plugin-kit` is archived and kept only as a migration pointer — installing it does not install this package.
 
 ```text
 consuming plugin ──import──▶ seam · gates · shared · verify
