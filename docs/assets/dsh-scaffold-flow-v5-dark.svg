@@ -10,7 +10,7 @@
 <text x="30" y="48" fill="#f0f3f9" font-family="ui-monospace, 'Cascadia Code', Consolas, 'SF Mono', 'Liberation Mono', monospace" font-size="28" font-weight="700">dsh-scaffold structure</text>
 <text x="30" y="73" fill="#a8b1c4" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14.5">three actors × four phases — import, call, dispose, verify; the package starts no I/O of its own</text>
 <text x="1068" y="48" fill="#737b8d" font-family="ui-monospace, 'Cascadia Code', Consolas, 'SF Mono', 'Liberation Mono', monospace" font-size="14" text-anchor="end">0 runtime deps · 0 plugin rows</text>
-<text x="1068" y="69" fill="#737b8d" font-family="ui-monospace, 'Cascadia Code', Consolas, 'SF Mono', 'Liberation Mono', monospace" font-size="14" text-anchor="end">4 subpaths + root barrel · v0.2.1</text>
+<text x="1068" y="69" fill="#737b8d" font-family="ui-monospace, 'Cascadia Code', Consolas, 'SF Mono', 'Liberation Mono', monospace" font-size="14" text-anchor="end">4 subpaths + root barrel · v0.2.5</text>
 <line x1="30" y1="88" x2="1068" y2="88" stroke="#2a3345" stroke-width="1.2"/>
 <text x="30" y="126" fill="#737b8d" font-family="ui-monospace, 'Cascadia Code', Consolas, 'SF Mono', 'Liberation Mono', monospace" font-size="14">ACTOR / PHASE</text>
 <rect x="172" y="100" width="218" height="38" rx="12" fill="#232c42" stroke="#8496f5" stroke-opacity="0.45"/>

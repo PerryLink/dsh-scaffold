@@ -57,6 +57,7 @@ Requires:  Pillow, plus msyh.ttc / msyhbd.ttc / consola.ttf (CJK must never
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -66,6 +67,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "assets")
+with open(os.path.join(ROOT, "package.json"), encoding="utf-8") as _fh:
+    PACKAGE_VERSION = json.load(_fh)["version"]
 
 HERO_W, HERO_H = 1440, 576
 FLOW_W, FLOW_H = 1100, 660
@@ -408,7 +411,7 @@ class Hero:
 
         # header
         self.text(744, 88, "dsh-scaffold", 20, s["text"], "mono_bold")
-        self.text(1344, 88, "v0.2.1", 12, s["faint"], "mono", anchor="rs")
+        self.text(1344, 88, f"v{PACKAGE_VERSION}", 12, s["faint"], "mono", anchor="rs")
         self.text(744, 111, c["head_meta"], 12, s["faint"], "mono")
         self.text(1344, 111, c["head_meta_r"], 12, s["faint"], "mono",
                   anchor="rs")
@@ -631,7 +634,7 @@ class Svg:
         self.fit(sub, 14.5, SANS_MEASURE, 700, "flow subtitle")
         self.text(30, 73, sub, 14.5, s["sub"], "en")
         meta_r = "0 runtime deps · 0 plugin rows"
-        meta_r2 = "4 subpaths + root barrel · v0.2.1"
+        meta_r2 = f"4 subpaths + root barrel · v{PACKAGE_VERSION}"
         self.fit(meta_r, 14, MONO_MEASURE, 330, "flow meta right")
         self.fit(meta_r2, 14, MONO_MEASURE, 330, "flow meta right 2")
         self.text(1068, 48, meta_r, 14, s["faint"], "mono", anchor="end")
