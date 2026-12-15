@@ -14,10 +14,14 @@
  *   node scripts/sync-peer-range.mjs --dir <reposDir>            # report only
  *   node scripts/sync-peer-range.mjs --dir <reposDir> --write    # rewrite
  *   node scripts/sync-peer-range.mjs --dir <reposDir> --range "<range>"
+ *   node scripts/sync-peer-range.mjs --dir <reposDir> --write --include-hidden
  *
  * The rewrite is line-based: only the range value lines inside the
  * `peerDependencies` block change, so package.json formatting outside that
- * block is preserved byte-for-byte.
+ * block is preserved byte-for-byte. `--write` skips hidden directories (such
+ * as `.green-*`/`.release-*` worktrees) and never rewrites a range that does
+ * not parse as `>=floor <upper` clauses; opt into hidden dirs explicitly with
+ * `--include-hidden`. Report-only mode keeps showing every scanned entry.
  */
 import { readFile, writeFile, readdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -31,16 +35,19 @@ function printHelp() {
 
   --dir <dir>     directory containing plugin repositories (required)
   --write         rewrite package.json files in place (default: report only)
+                 (skips hidden dot-directories and unparseable ranges)
+  --include-hidden  with --write, also rewrite hidden dot-directories
   --range <range> override the canonical range from data/peer-range.json
   --help          show this help`)
 }
 
 function parseArgs(argv) {
-  const args = { dir: null, write: false, range: null }
+  const args = { dir: null, write: false, range: null, includeHidden: false }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--dir') args.dir = argv[++i]
     else if (a === '--write') args.write = true
+    else if (a === '--include-hidden') args.includeHidden = true
     else if (a === '--range') args.range = argv[++i]
     else if (a === '--help' || a === '-h') {
       printHelp()
@@ -97,17 +104,44 @@ export function formatRangeSet(clauses) {
  * Parse a single-clause `>=floor <upper` range. Returns null for anything
  * else, including the OR form (use {@link parseRangeSet} for that).
  *
- * Floor comparison uses string ordering, which matches semver for the
- * `0.1.0-rc.8`-style versions in this ecosystem (`0.1.1-rc.2` > `0.1.0-rc.8`,
- * and `0.1.0-rc.8` < `0.1.0`).
+ * Floor comparison uses semver precedence (including prerelease ordering),
+ * so `0.2.10` sorts above `0.2.9` like node-semver rather than by string order.
  */
 export function parseRange(range) {
   const clauses = parseRangeSet(range)
   return clauses && clauses.length === 1 ? clauses[0] : null
 }
 
+/** Minimal semver precedence comparison for the `x.y.z[-pre]` versions in peer ranges. */
+function compareVersionStrings(a, b) {
+  const parse = (value) => {
+    const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(String(value))
+    if (!m) return null
+    return { core: [Number(m[1]), Number(m[2]), Number(m[3])], pre: m[4] ? m[4].split('.') : [] }
+  }
+  const va = parse(a)
+  const vb = parse(b)
+  if (va === null || vb === null) return String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0
+  for (let i = 0; i < 3; i++) if (va.core[i] !== vb.core[i]) return va.core[i] < vb.core[i] ? -1 : 1
+  if (va.pre.length === 0 && vb.pre.length === 0) return 0
+  if (va.pre.length === 0) return 1
+  if (vb.pre.length === 0) return -1
+  for (let i = 0; i < Math.max(va.pre.length, vb.pre.length); i++) {
+    const pa = va.pre[i]
+    const pb = vb.pre[i]
+    if (pa === undefined) return -1
+    if (pb === undefined) return 1
+    const aNum = /^\d+$/.test(pa)
+    const bNum = /^\d+$/.test(pb)
+    if (aNum && bNum) { if (Number(pa) !== Number(pb)) return Number(pa) < Number(pb) ? -1 : 1; continue }
+    if (aNum !== bNum) return aNum ? -1 : 1
+    if (pa !== pb) return pa < pb ? -1 : 1
+  }
+  return 0
+}
+
 function maxOf(clauses, key) {
-  return clauses.reduce((acc, c) => (c[key] > acc ? c[key] : acc), clauses[0][key])
+  return clauses.reduce((acc, c) => (compareVersionStrings(c[key], acc) > 0 ? c[key] : acc), clauses[0][key])
 }
 
 /**
@@ -127,7 +161,7 @@ export function rangeStatus(current, canonical) {
   if (maxOf(cur, 'upper') !== maxOf(can, 'upper')) return 'drift-upper'
   if (cur.length === can.length) {
     if (cur.every((c, i) => c.floor === can[i].floor)) return 'ok'
-    return cur.every((c, i) => c.floor >= can[i].floor) ? 'ok-higher' : 'drift-low'
+    return cur.every((c, i) => compareVersionStrings(c.floor, can[i].floor) >= 0) ? 'ok-higher' : 'drift-low'
   }
   return maxOf(cur, 'floor') >= maxOf(can, 'floor') ? 'ok-higher' : 'drift-low'
 }
@@ -202,7 +236,7 @@ export function rewritePeerRange(text, resolveRange) {
       if (depth < 0) depth = 0
       continue
     }
-    const m = line.match(/^(\s*"(@deepseek-ai\/dsh-[^"]+)"\s*:\s*)("[^"]*")(\s*,?)\s*$/)
+    const m = line.match(/^(\s*"(@deepseek-ai\/dsh(?:-[^"]+)?)"\s*:\s*)("[^"]*")(\s*,?)\s*$/)
     if (!m) continue
     const next = resolveRange(m[2])
     if (next == null) continue
@@ -219,7 +253,7 @@ export function currentPeerRanges(pkgJson) {
   const peers = pkgJson.peerDependencies ?? {}
   const ranges = new Map()
   for (const [k, v] of Object.entries(peers)) {
-    if (k.startsWith('@deepseek-ai/dsh-')) ranges.set(k, v)
+    if (k === '@deepseek-ai/dsh' || k.startsWith('@deepseek-ai/dsh-')) ranges.set(k, v)
   }
   return ranges
 }
@@ -263,15 +297,44 @@ async function main() {
       continue
     }
     if (args.write) {
+      const hidden = entry.name.startsWith('.')
+      if (hidden && !args.includeHidden) {
+        report.push({ repo: entry.name, status: 'skipped (hidden dir)' })
+        continue
+      }
+      const unparseableDetail = unparseableKeys
+        .map(([k, v]) => `${k}: unparseable (${v})`)
+        .join('; ')
+      if (driftKeys.length === 0) {
+        // An unparseable range is deliberately never auto-rewritten to the
+        // canonical range: it may be an intentional exact-arm contract (e.g.
+        // dsh-wechat) or a typo that needs a human decision.
+        report.push({
+          repo: entry.name,
+          status: 'skipped (unparseable range)',
+          detail: unparseableDetail,
+        })
+        continue
+      }
       const { text: next, changed } = rewritePeerRange(text, (key) => {
-        const st = rangeStatus(ranges.get(key) ?? range, range)
-        if (st === 'ok' || st === 'ok-higher') return null
-        return targetRange(ranges.get(key) ?? range, range)
+        const raw = ranges.get(key) ?? range
+        const st = rangeStatus(raw, range)
+        if (st !== 'drift-upper' && st !== 'drift-low') return null
+        return targetRange(raw, range)
       })
+      if (changed === 0) {
+        report.push({ repo: entry.name, status: 'skipped (no effective rewrite)', detail: unparseableDetail })
+        continue
+      }
       await writeFile(pkgPath, next, 'utf8')
       changedRepos++
       changedKeys += changed
-      report.push({ repo: entry.name, status: 'rewritten', changed })
+      report.push({
+        repo: entry.name,
+        status: 'rewritten',
+        changed,
+        ...(unparseableDetail ? { detail: `skipped unparseable: ${unparseableDetail}` } : {}),
+      })
     } else {
       report.push({
         repo: entry.name,

@@ -33,9 +33,15 @@ export function verifyLicense(dir: string, options: VerifyLicenseOptions = {}): 
   const errors: VerifyIssue[] = []
   const warnings: VerifyIssue[] = []
 
-  const found = candidates.find(name => readText(join(dir, name)) !== undefined)
+  const found = candidates.find(name => {
+    const text = readText(join(dir, name))
+    return text !== undefined && text.trim().length > 0
+  })
   if (found === undefined) {
-    errors.push({ message: `no license file found (looked for ${candidates.join(', ')})` })
+    const empty = candidates.find(name => readText(join(dir, name)) !== undefined)
+    errors.push({ message: empty === undefined
+      ? `no license file found (looked for ${candidates.join(', ')})`
+      : `license file ${empty} is empty` })
   }
 
   const pkgText = readText(join(dir, 'package.json'))

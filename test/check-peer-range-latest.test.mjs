@@ -72,16 +72,31 @@ describe('satisfiesRange', () => {
     expect(satisfiesRange('0.1.7-rc.1', CANONICAL)).toBe(true)
   })
 
-  it('does NOT admit a future prerelease tuple (the reason the tripwire exists)', () => {
-    expect(satisfiesRange('0.1.8-rc.1', CANONICAL)).toBe(false)
-    expect(satisfiesRange('0.2.3-rc.1', CANONICAL)).toBe(false)
-  })
-
   it('admits the 0.2 corridor through its own -0 clauses (the current host line)', () => {
     expect(satisfiesRange('0.2.0-rc.2', CANONICAL)).toBe(true)
     expect(satisfiesRange('0.2.1-alpha.1', CANONICAL)).toBe(true)
     expect(satisfiesRange('0.2.1-rc.1', CANONICAL)).toBe(true)
     expect(satisfiesRange('0.2.1', CANONICAL)).toBe(true)
+    expect(satisfiesRange('0.2.2-rc.1', CANONICAL)).toBe(true)
+    expect(satisfiesRange('0.2.3-alpha.1', CANONICAL)).toBe(true)
+    expect(satisfiesRange('0.2.3-rc.1', CANONICAL)).toBe(true)
+    expect(satisfiesRange('0.2.3', CANONICAL)).toBe(true)
+  })
+
+  it('admits the 0.3.0 alpha/rc/stable line and future 0.3.x stable releases', () => {
+    expect(satisfiesRange('0.3.0-alpha.1', CANONICAL)).toBe(true)
+    expect(satisfiesRange('0.3.0-rc.1', CANONICAL)).toBe(true)
+    expect(satisfiesRange('0.3.0-rc.2', CANONICAL)).toBe(true)
+    expect(satisfiesRange('0.3.0', CANONICAL)).toBe(true)
+    expect(satisfiesRange('0.3.1', CANONICAL)).toBe(true)
+  })
+
+  it('does NOT admit future prerelease tuples or the 0.4 line (the reason the tripwire exists)', () => {
+    expect(satisfiesRange('0.1.8-rc.1', CANONICAL)).toBe(false)
+    expect(satisfiesRange('0.3.1-rc.1', CANONICAL)).toBe(false)
+    expect(satisfiesRange('0.4.0-0', CANONICAL)).toBe(false)
+    expect(satisfiesRange('0.4.0-rc.1', CANONICAL)).toBe(false)
+    expect(satisfiesRange('0.4.0', CANONICAL)).toBe(false)
   })
 
   it('rejects unparseable input instead of throwing', () => {
@@ -101,13 +116,32 @@ describe('suggestedClause', () => {
     expect(satisfiesRange('0.1.8-rc.1', fixed)).toBe(false)
   })
 
-  it('widens past the 0.2 boundary once the canonical range carries a 0.2 clause', () => {
-    // The 0.1.x clauses all cap at <0.2.0, so a 0.2 tuple is only admitted by a
-    // clause whose own upper bound sits above it - `<0.3.0`, not `<0.2.0`.
-    expect(suggestedClause('0.2.3-rc.1', CANONICAL)).toBe('>=0.2.3-0 <0.3.0')
-    const fixed = `${CANONICAL} || ${suggestedClause('0.2.3-rc.1', CANONICAL)}`
-    expect(satisfiesRange('0.2.2-rc.1', fixed)).toBe(true)
-    expect(satisfiesRange('0.2.2', fixed)).toBe(true)
-    expect(satisfiesRange('0.3.0-rc.1', fixed)).toBe(false)
+  it('keeps the historical max-upper suggestion when the version is below that ceiling', () => {
+    const OLD = '>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0'
+    expect(suggestedClause('0.2.3-rc.1', OLD)).toBe('>=0.2.3-0 <0.3.0')
+  })
+
+  it('crosses the upper line when the missing tuple is on or beyond the current ceiling', () => {
+    const OLD = '>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0'
+    // The old max upper was <0.3.0; reusing it for 0.3.0-rc.2 would create the
+    // empty comparator set >=0.3.0-0 <0.3.0. The boundary fix suggests <0.4.0-0.
+    const oldSuggestion = suggestedClause('0.3.0-rc.2', OLD)
+    expect(oldSuggestion).toBe('>=0.3.0-0 <0.4.0-0')
+    const oldFixed = `${OLD} || ${oldSuggestion}`
+    expect(satisfiesRange('0.3.0-alpha.1', oldFixed)).toBe(true)
+    expect(satisfiesRange('0.3.0-rc.2', oldFixed)).toBe(true)
+    expect(satisfiesRange('0.3.0', oldFixed)).toBe(true)
+    expect(satisfiesRange('0.4.0-rc.1', oldFixed)).toBe(false)
+
+    // Under Option B the ceiling is <0.4.0-0, so the next missing line is 0.4.0.
+    const nextSuggestion = suggestedClause('0.4.0-rc.1', CANONICAL)
+    expect(nextSuggestion).toBe('>=0.4.0-0 <0.5.0-0')
+    const nextFixed = `${CANONICAL} || ${nextSuggestion}`
+    expect(satisfiesRange('0.4.0-rc.1', nextFixed)).toBe(true)
+    expect(satisfiesRange('0.4.0', nextFixed)).toBe(true)
+    expect(satisfiesRange('0.5.0-rc.1', nextFixed)).toBe(false)
+
+    // A future tuple on a line already covered by the ceiling stays below it.
+    expect(suggestedClause('0.3.1-rc.1', CANONICAL)).toBe('>=0.3.1-0 <0.4.0-0')
   })
 })

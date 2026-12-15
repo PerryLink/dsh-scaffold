@@ -81,7 +81,12 @@ const POLICY_DECISION: Readonly<Record<FallbackPolicy, GateDecision>> = Object.f
  * @returns the effective decision (never a grant on failure by default).
  */
 export function applyFailClosed(verdict: VerdictLike | null | undefined, options?: FailClosedOptions): EffectiveDecision {
-  if (verdict !== null && verdict !== undefined) {
+  if (
+    verdict !== null
+    && typeof verdict === 'object'
+    && (verdict.decision === 'allow' || verdict.decision === 'deny')
+    && typeof verdict.reason === 'string'
+  ) {
     return { decision: verdict.decision, reason: verdict.reason, usedFallback: false }
   }
   const policy = options?.fallback ?? DEFAULT_FALLBACK

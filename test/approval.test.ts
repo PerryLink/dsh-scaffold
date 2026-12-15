@@ -41,4 +41,18 @@ describe('applyFailClosed', () => {
   it('defaults the policy to rejected', () => {
     expect(DEFAULT_FALLBACK).toBe('rejected')
   })
+
+  it('fails closed on malformed verdict-shaped values', () => {
+    const malformed = [
+      { reason: 'missing decision' },
+      { decision: 'ALLOW', reason: 'wrong spelling' },
+      { decision: 'allow' },
+      { decision: 'allow', reason: 42 },
+    ]
+    for (const bad of malformed) {
+      expect(applyFailClosed(bad as never)).toMatchObject({
+        decision: 'deny', usedFallback: true, policy: 'rejected',
+      })
+    }
+  })
 })

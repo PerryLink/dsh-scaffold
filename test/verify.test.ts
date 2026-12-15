@@ -32,6 +32,14 @@ describe('verify gates', () => {
     expect(verifyLicense(dir).ok).toBe(false)
   })
 
+  it('verifyLicense rejects an empty or whitespace-only license file', () => {
+    const dir = makeRepo()
+    writeFileSync(join(dir, 'LICENSE'), '  \n')
+    const result = verifyLicense(dir)
+    expect(result.ok).toBe(false)
+    expect(result.errors[0]?.message).toMatch(/empty/)
+  })
+
   it('verifyReadmeLanguages checks the English base and translations', () => {
     const dir = makeRepo()
     expect(verifyReadmeLanguages(dir).ok).toBe(true)

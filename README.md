@@ -16,7 +16,7 @@
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
 [![npm](https://img.shields.io/npm/v/dsh-scaffold?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-scaffold)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-scaffold/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-scaffold/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#兼容性)
@@ -258,7 +258,7 @@ insert:
 
 | 维度 | 状态 |
 |---|---|
-| Harness | 运行时零 `@deepseek-ai/*` import；`@deepseek-ai/cordis`（`^4.0.6-alpha.2`）、`@deepseek-ai/schemastery`（`^3.18.6-alpha.2`）与各 `@deepseek-ai/dsh-*` 是**可选** peer，区间 `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.3.0 \|\| >=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`，仅用于类型互通。2026-11-18 对 `dsh-v0.1.7-alpha.1` master checkout 核验（全量门禁链 + profile 安装冒烟），2026-11-18 对 `dsh-v0.2.2-rc.4` checkout 复核（同套核验）。 |
+| Harness | 运行时零 `@deepseek-ai/*` import；`engines.dsh` = `>=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0`；`@deepseek-ai/cordis`（`^4.0.6-alpha.2`）、`@deepseek-ai/schemastery`（`^3.18.6-alpha.2`）与各 `@deepseek-ai/dsh-*` 是**可选** peer，区间 `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`，仅用于类型互通。2026-11-18 对 `dsh-v0.1.7-alpha.1` master checkout 核验（全量门禁链 + profile 安装冒烟），2026-11-18 对 `dsh-v0.2.2-rc.4` checkout 复核（同套核验）。 |
 | Node | `^22.19.0 \|\| >=24.0.0`，仅 ESM |
 | 平台 | 任何 DSH 可运行处（纯库，无浏览器半） |
 | 模型 | 无关：本包不调用模型 |

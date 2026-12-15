@@ -35,6 +35,11 @@ describe('parseRange / rangeStatus / targetRange', () => {
     expect(rangeStatus('^0.1.0', TARGET)).toBe('unparseable')
   })
 
+  it('compares numeric floors by semver rather than string order', () => {
+    expect(rangeStatus('>=0.2.9 <0.3.0', '>=0.2.10 <0.3.0')).toBe('drift-low')
+    expect(rangeStatus('>=0.2.11 <0.3.0', '>=0.2.10 <0.3.0')).toBe('ok-higher')
+  })
+
   it('computes rewrite targets preserving a higher real floor', () => {
     expect(targetRange('>=0.1.0-rc.5 <0.2.0', TARGET)).toBe('>=0.1.0-rc.8 <0.2.0')
     expect(targetRange('>=0.1.1-rc.2 <0.2.0', TARGET)).toBe('>=0.1.1-rc.2 <0.2.0')
@@ -151,6 +156,13 @@ describe('currentPeerRanges', () => {
   it('returns an empty map without peerDependencies', () => {
     expect(currentPeerRanges({}).size).toBe(0)
   })
+
+  it('includes the bare @deepseek-ai/dsh host peer', () => {
+    const ranges = currentPeerRanges({
+      peerDependencies: { '@deepseek-ai/dsh': '>=0.2.0-0 <0.3.0' },
+    })
+    expect(ranges.get('@deepseek-ai/dsh')).toBe('>=0.2.0-0 <0.3.0')
+  })
 })
 
 describe('CLI end-to-end', () => {
@@ -185,5 +197,51 @@ describe('CLI end-to-end', () => {
     expect(after).toContain(`"@deepseek-ai/dsh-projection": "${projection}"`)
     const second = execFileSync(process.execPath, [script, '--dir', dir], { encoding: 'utf8' })
     expect(second).toContain('cli-repo\tok (1 higher-floor)')
+  })
+})
+
+describe('CLI write safety', () => {
+  it('report shows hidden and unparseable entries; --write skips them and rewrites only drift in mixed repos', async () => {
+    const canonical = JSON.parse(
+      await readFile(resolve(import.meta.dirname, '..', 'data', 'peer-range.json'), 'utf8'),
+    ).canonicalRange
+    const base = await mkdtemp(join(tmpdir(), 'peer-range-safe-'))
+    try {
+      const hidden = join(base, '.hidden-repo')
+      const unparseable = join(base, 'unparseable-repo')
+      const mixed = join(base, 'mixed-repo')
+      for (const d of [hidden, unparseable, mixed]) await mkdir(d, { recursive: true })
+      const oldRange = '>=0.1.0-rc.1 <0.2.0'
+      const exactArm = '0.3.0-alpha.1'
+      await writeFile(join(hidden, 'package.json'), `{\n  "name": ".hidden-repo",\n  "peerDependencies": {\n    "@deepseek-ai/dsh-session": "${oldRange}"\n  }\n}\n`)
+      await writeFile(join(unparseable, 'package.json'), `{\n  "name": "unparseable-repo",\n  "peerDependencies": {\n    "@deepseek-ai/dsh-session": "${exactArm}"\n  }\n}\n`)
+      await writeFile(join(mixed, 'package.json'), `{\n  "name": "mixed-repo",\n  "peerDependencies": {\n    "@deepseek-ai/dsh-session": "${oldRange}",\n    "@deepseek-ai/dsh-tools": "${exactArm}"\n  }\n}\n`)
+      const script = resolve(import.meta.dirname, '..', 'scripts', 'sync-peer-range.mjs')
+
+      const report = execFileSync(process.execPath, [script, '--dir', base], { encoding: 'utf8' })
+      expect(report).toContain('.hidden-repo\tdrift')
+      expect(report).toContain('unparseable-repo\tdrift')
+      expect(report).toContain('@deepseek-ai/dsh-session: unparseable (0.3.0-alpha.1)')
+      expect(report).toContain('mixed-repo\tdrift')
+
+      const write = execFileSync(process.execPath, [script, '--dir', base, '--write'], { encoding: 'utf8' })
+      expect(write).toContain('.hidden-repo\tskipped (hidden dir)')
+      expect(write).toContain('unparseable-repo\tskipped (unparseable range)')
+      expect(write).toContain('mixed-repo\trewritten (1 keys)')
+      expect(write).toContain('skipped unparseable: @deepseek-ai/dsh-tools: unparseable (0.3.0-alpha.1)')
+
+      expect(await readFile(join(hidden, 'package.json'), 'utf8')).toContain(`"@deepseek-ai/dsh-session": "${oldRange}"`)
+      expect(await readFile(join(unparseable, 'package.json'), 'utf8')).toContain(`"@deepseek-ai/dsh-session": "${exactArm}"`)
+      const mixedAfter = await readFile(join(mixed, 'package.json'), 'utf8')
+      expect(mixedAfter).toContain(`"@deepseek-ai/dsh-session": "${canonical}"`)
+      expect(mixedAfter).toContain(`"@deepseek-ai/dsh-tools": "${exactArm}"`)
+
+      const optIn = execFileSync(process.execPath, [script, '--dir', base, '--write', '--include-hidden'], { encoding: 'utf8' })
+      expect(optIn).toContain('.hidden-repo\trewritten (1 keys)')
+      expect(await readFile(join(hidden, 'package.json'), 'utf8')).toContain(`"@deepseek-ai/dsh-session": "${canonical}"`)
+      expect(await readFile(join(unparseable, 'package.json'), 'utf8')).toContain(`"@deepseek-ai/dsh-session": "${exactArm}"`)
+    } finally {
+      await rm(base, { recursive: true, force: true })
+    }
   })
 })

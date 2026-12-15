@@ -16,7 +16,7 @@ PerryLink DSH प्लगइन रिपॉज़िटरीज़ के ल
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#अनुकूलता)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#अनुकूलता)
 [![npm](https://img.shields.io/npm/v/dsh-scaffold?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-scaffold)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-scaffold/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-scaffold/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#अनुकूलता)
@@ -258,7 +258,7 @@ append छोड़ दिया जाता है, पर चुपचाप 
 
 | सतह | स्थिति |
 |---|---|
-| Harness | रनटाइम पर शून्य `@deepseek-ai/*` import; `@deepseek-ai/cordis` (`^4.0.6-alpha.2`), `@deepseek-ai/schemastery` (`^3.18.6-alpha.2`) और सभी `@deepseek-ai/dsh-*` **वैकल्पिक** peer हैं, बैंड `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.3.0 \|\| >=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`, केवल टाइप इंटरऑप के लिए। 2026-11-18 को `dsh-v0.1.7-alpha.1` master checkout के विरुद्ध सत्यापित (पूर्ण गेट शृंखला + profile इंस्टॉल स्मोक) और 2026-11-18 को `dsh-v0.2.2-rc.4` checkout के विरुद्ध पुनः सत्यापित (वही जाँचें)। |
+| Harness | रनटाइम पर शून्य `@deepseek-ai/*` import; `engines.dsh` = `>=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0`; `@deepseek-ai/cordis` (`^4.0.6-alpha.2`), `@deepseek-ai/schemastery` (`^3.18.6-alpha.2`) और सभी `@deepseek-ai/dsh-*` **वैकल्पिक** peer हैं, बैंड `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`, केवल टाइप इंटरऑप के लिए। 2026-11-18 को `dsh-v0.1.7-alpha.1` master checkout के विरुद्ध सत्यापित (पूर्ण गेट शृंखला + profile इंस्टॉल स्मोक) और 2026-11-18 को `dsh-v0.2.2-rc.4` checkout के विरुद्ध पुनः सत्यापित (वही जाँचें)। |
 | Node | `^22.19.0 \|\| >=24.0.0`, केवल ESM |
 | प्लेटफ़ॉर्म | जहाँ भी DSH चले (शुद्ध लाइब्रेरी, कोई ब्राउज़र-आधा नहीं) |
 | मॉडल | अप्रासंगिक: किट कोई मॉडल नहीं बुलाती |

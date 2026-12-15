@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.5] - 2026-12-15
+
+### Fixed
+
+- Audit follow-ups: canonical peer range updated to Option B (0.2.3 and 0.3.0 tuples covered under <0.4.0-0), tripwire `suggestedClause` now crosses line boundaries correctly, and `sync-peer-range.mjs --write` skips hidden worktree directories and unparseable ranges by default (with `--include-hidden` opt-in). README/Docs compatibility statements are aligned with the DSH 0.3.x line.
+
 ## [0.2.1] - 2026-11-03
 
 ### Changed

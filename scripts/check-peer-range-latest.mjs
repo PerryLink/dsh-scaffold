@@ -105,12 +105,30 @@ export function satisfiesRange(version, range) {
  * The clause that would admit `version` without widening the upper bound:
  * `>=<major>.<minor>.<patch>-0 <upper>`. The `-0` prerelease makes the clause
  * cover every prerelease of that tuple.
+ *
+ * When the version sits on or beyond the highest upper bound's minor line (for
+ * example the old canonical max upper `<0.3.0` and a new `0.3.0-rc.2`, or the
+ * Option-B max upper `<0.4.0-0` and a future `0.4.0-rc.1`), reusing that upper
+ * bound would produce an empty comparator set (`>=0.3.0-0 <0.3.0`) or exclude
+ * the stable release. Cross the line instead: suggest `<next-minor>.0-0`
+ * (`<0.4.0-0`, `<0.5.0-0`).
  */
 export function suggestedClause(version, range) {
   const ver = parseVersion(version)
   const clauses = parseRangeSet(range)
   if (!ver || !clauses) return null
-  const upper = clauses.reduce((acc, c) => (c.upper > acc ? c.upper : acc), clauses[0].upper)
+  const upper = clauses.reduce((acc, c) => {
+    try {
+      return compareVersions(c.upper, acc) > 0 ? c.upper : acc
+    } catch {
+      return c.upper > acc ? c.upper : acc
+    }
+  }, clauses[0].upper)
+  const upperVer = parseVersion(upper)
+  if (upperVer !== null
+    && (ver.major > upperVer.major || (ver.major === upperVer.major && ver.minor >= upperVer.minor))) {
+    return `>=${ver.major}.${ver.minor}.${ver.patch}-0 <${ver.major}.${ver.minor + 1}.0-0`
+  }
   return `>=${ver.major}.${ver.minor}.${ver.patch}-0 <${upper}`
 }
 
