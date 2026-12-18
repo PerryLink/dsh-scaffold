@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-18
+
+### Changed
+
+- Compatibility: verify against DeepSeek Harness 0.3.0-rc.4 and refresh the five-language README verification stamps and compatibility row. Dev dependencies `@deepseek-ai/dsh-session`, `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-user-approval` and `@deepseek-ai/dsh-working-directory` move to `0.3.0-rc.4`, and the dev toolchain moves to Cordis `^4.2.1` / Schemastery `^3.20.1`.
+- Template: `template/package.json` `engines.dsh` now appends the `>=0.3.0-0 <0.4.0-0` clause (`>=0.2.2-0 <0.4.0-0 || >=0.3.0-0 <0.4.0-0`), and the template-standards test asserts the new range. Generated plugins accept the 0.3 host line; existing clauses are preserved.
+
 ## [0.2.6] - 2026-12-15
 
 ### Fixed

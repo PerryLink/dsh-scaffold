@@ -11,7 +11,7 @@
 
 Kit compartilhado para os repositórios de plugins DSH da PerryLink: seam Provider plugável, portas de aprovação fail-closed e de eventos de sessão adaptativas, scripts de verificação mecânica, módulos puros compartilhados e um esqueleto de plugin novo.
 
-Última verificação: DeepSeek Harness `dsh-v0.2.4-alpha.1` (2026-11-22).
+Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Instalação](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -258,7 +258,7 @@ Este pacote é uma biblioteca, não um plugin, então sua pegada sobre outros pl
 
 | Superfície | Estado |
 |---|---|
-| Harness | Zero imports de `@deepseek-ai/*` em tempo de execução; `engines.dsh` = `>=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0`; `@deepseek-ai/cordis` (`^4.0.6-alpha.2`), `@deepseek-ai/schemastery` (`^3.18.6-alpha.2`) e os pacotes `@deepseek-ai/dsh-*` são peers **opcionais** na faixa `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`, só para interoperar tipos. Verificado em 2026-11-18 contra o checkout master `dsh-v0.1.7-alpha.1` (cadeia completa de portas + smoke de instalação de perfil) e re-verificado em 2026-11-18 contra o checkout `dsh-v0.2.2-rc.4` (mesmas verificações). |
+| Harness | Zero imports de `@deepseek-ai/*` em tempo de execução; `engines.dsh` = `>=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0`; `@deepseek-ai/cordis` (`^4.0.6-alpha.2`), `@deepseek-ai/schemastery` (`^3.18.6-alpha.2`) e os pacotes `@deepseek-ai/dsh-*` são peers **opcionais** na faixa `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`, só para interoperar tipos. Verificado em 2026-11-18 contra o checkout master `dsh-v0.1.7-alpha.1` (cadeia completa de portas + smoke de instalação de perfil) e re-verificado em 2026-11-18 contra o checkout `dsh-v0.2.2-rc.4` (mesmas verificações); verificado em 2026-12-18 contra o checkout `dsh-v0.3.0-rc.4` (mesmas verificações). |
 | Node | `^22.19.0 \|\| >=24.0.0`, só ESM |
 | Plataformas | Onde o DSH rodar (biblioteca pura, sem metade de navegador) |
 | Modelo | Irrelevante: o kit não chama modelo algum |

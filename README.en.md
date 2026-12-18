@@ -11,7 +11,7 @@
 
 A shared toolkit for the PerryLink DSH plugin repositories: a pluggable Provider seam, fail-closed approval and adaptive session-event gates, mechanical verify scripts, shared pure modules, and a new-plugin skeleton.
 
-Last verified on DeepSeek Harness `dsh-v0.2.4-alpha.1` (2026-11-22).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -258,7 +258,7 @@ This package is a library rather than a plugin, so its footprint on other plugin
 
 | Surface | Status |
 |---|---|
-| Harness | Zero `@deepseek-ai/*` imports at runtime; `engines.dsh` = `>=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0`; `@deepseek-ai/cordis` (`^4.0.6-alpha.2`), `@deepseek-ai/schemastery` (`^3.18.6-alpha.2`) and the `@deepseek-ai/dsh-*` packages are **optional** peers in the `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` band, for type interop only. Verified 2026-11-18 against the `dsh-v0.1.7-alpha.1` master checkout (full gate chain + profile install smoke) and re-verified 2026-11-18 against the `dsh-v0.2.2-rc.4` checkout (same checks). |
+| Harness | Zero `@deepseek-ai/*` imports at runtime; `engines.dsh` = `>=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0`; `@deepseek-ai/cordis` (`^4.0.6-alpha.2`), `@deepseek-ai/schemastery` (`^3.18.6-alpha.2`) and the `@deepseek-ai/dsh-*` packages are **optional** peers in the `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` band, for type interop only. Verified 2026-11-18 against the `dsh-v0.1.7-alpha.1` master checkout (full gate chain + profile install smoke) and re-verified 2026-11-18 against the `dsh-v0.2.2-rc.4` checkout (same checks); verified 2026-12-18 against the `dsh-v0.3.0-rc.4` checkout (same checks). |
 | Node | `^22.19.0 \|\| >=24.0.0`, ESM only |
 | Platforms | Anywhere DSH runs (pure library, no browser half) |
 | Model | Irrelevant: the kit calls no model |
