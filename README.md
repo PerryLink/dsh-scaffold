@@ -7,6 +7,8 @@
 
 # dsh-scaffold
 
+> **工具链收敛提示**：本工具的脚手架与校验入口已并入统一开发 CLI **`dsh-dev`**（`PerryLink/dsh-dev`）。新项目推荐直接使用 `npx dsh-dev init`；本仓库保留为共享底层包与历史兼容入口（不执行 `npm unpublish`）。
+
 **把每个 DSH 插件都在重写的 Provider seam、审批门和 sanitize/pricing/judge 收进一个零依赖包。**
 
 面向 PerryLink DSH 插件仓库的共享工具包：可插拔 Provider seam、fail-closed 审批门与自适应会话事件门、机械校验脚本、共享纯函数模块，外加一份新插件骨架。
