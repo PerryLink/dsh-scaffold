@@ -50,6 +50,7 @@
     "THIRD_PARTY_NOTICES.md",
     "LICENSE",
     "STANDARDS.md",
+    "docs/*.md",
     "docs/assets/*",
     "MIGRATION.md"
   ],
@@ -89,15 +90,12 @@
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
-    "deepseek",
     "cordis",
-    "perrylink",
     "provider",
     "seam",
     "approval",
     "sanitize",
-    "pricing",
-    "judge"
+    "scaffold"
   ],
   "engines": {
     "node": ">=24.9.0 <25",

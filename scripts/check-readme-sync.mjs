@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const FILES = ['README.md', 'README.en.md', 'README.es.md', 'README.pt.md', 'README.hi.md']
 const INSTALL_COMMAND = 'dsh plugin --profile web add dsh-scaffold'
+const HEADER_CELLS = new Set(['Key', 'Flag', 'Option', 'Name', 'Setting', 'Field', '键', '配置键', '配置项', '参数', '选项', '字段', 'Clave', 'Chave', 'कुंजी'])
 
 const failures = []
 const read = (file) => {
@@ -22,22 +23,21 @@ const read = (file) => {
 
 const sectionCount = (text) => (text.match(/^## /gmu) ?? []).length
 
-// Configuration-table keys: every backtick-quoted token in the first cell of
-// each row under the "## 配置 / ## Configuration" heading (until the next
-// `## ` heading).
 const configKeysOf = (text) => {
   const lines = text.split(/\r?\n/u)
-  const start = lines.findIndex(line => /^##\s+(?:Configuration|配置)\s*$/u.test(line))
+  const start = lines.findIndex(line => /^##\s+(?:Configuration|配置|Configuración|Configuração|कॉन्फ़िगरेशन)\s*$/u.test(line))
   if (start === -1) return []
   const end = lines.findIndex((line, index) => index > start && /^##\s+/u.test(line))
   const section = lines.slice(start, end === -1 ? undefined : end)
   const keys = []
-  for (const line of section) {
+  for (let i = 0; i < section.length; i++) {
+    const line = section[i]
     if (!line.startsWith('|')) continue
+    const nextLine = section[i + 1] ?? ''
+    if (/^\|\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$/u.test(nextLine)) continue
     const cells = line.split('|').map(cell => cell.trim())
     const key = cells[1]
-    // "Key" / "键" are the localized table headers, not keys.
-    if (key === undefined || key === '' || key === 'Key' || key === '键' || /^-+$/u.test(key)) continue
+    if (key === undefined || key === '' || HEADER_CELLS.has(key) || /^[\s:-]+$/u.test(key)) continue
     const tokens = [...key.matchAll(/`([^`]+)`/gu)].map(match => match[1])
     if (tokens.length > 0) keys.push(...tokens)
     else keys.push(key)
@@ -51,7 +51,7 @@ if (source === undefined) process.exit(1)
 const expectedSections = sectionCount(source)
 const expectedKeys = configKeysOf(source)
 
-for (let index = 1; index < FILES.length; index++) {
+for (let index = 0; index < FILES.length; index++) {
   const file = FILES[index]
   const text = contents[index]
   if (text === undefined || text === '') continue
