@@ -105,7 +105,7 @@ export function formatRangeSet(clauses) {
  * else, including the OR form (use {@link parseRangeSet} for that).
  *
  * Floor comparison uses semver precedence (including prerelease ordering),
- * so `0.2.10` sorts above `0.2.9` like node-semver rather than by string order.
+ * so `0.2.10` sorts above `0.2.10` like node-semver rather than by string order.
  */
 export function parseRange(range) {
   const clauses = parseRangeSet(range)
