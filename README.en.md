@@ -9,7 +9,7 @@ Shared zero-runtime-dependency toolkit for PerryLink DeepSeek Harness plugins: a
 [简体中文](README.md) · [English](README.en.md) · [Configuration](docs/configuration.md) · [Plugin Family](docs/family.md)
 
 <!-- automd:compat -->
-**Compatibility**: DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0` · Node.js `>=24.9.0 <25` · License `Apache-2.0` · Last verified `dsh-v0.3.0-rc.4` (2026-12-18)
+**Compatibility**: DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node.js `>=24.9.0 <25` · License `Apache-2.0` · Last verified `dsh-v0.4.0-alpha.1` (2026-12-24)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -80,7 +80,7 @@ node node_modules/dsh-scaffold/lib/verify/cli.js all .
 
 | Requirement | Supported Range |
 |---|---|
-| DeepSeek Harness | `>=0.3.0-rc.4 <0.4.0-0` |
+| DeepSeek Harness | `>=0.4.0-alpha.1 <0.5.0-0` |
 | Node.js | `>=24.9.0 <25` |
 | Module Format | ESM + TypeScript declarations (`lib/*.d.ts`) |
 | Optional Peer Dependencies | `@deepseek-ai/cordis`, `@deepseek-ai/dsh-session`, `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-user-approval`, `@deepseek-ai/schemastery` |
