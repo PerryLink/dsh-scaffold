@@ -9,7 +9,7 @@ Kit de herramientas compartido sin dependencias en tiempo de ejecución para plu
 [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md) · [Configuración](docs/configuration.md) · [Familia de plugins](docs/family.md)
 
 <!-- automd:compat -->
-**Compatibility**: DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0` · Node.js `>=24.9.0 <25` · License `Apache-2.0` · Last verified `dsh-v0.3.0-rc.4` (2026-12-18)
+**Compatibility**: DeepSeek Harness `>=0.3.0-rc.4 <0.5.0-0` · Node.js `>=24.9.0 <25` · License `Apache-2.0` · Last verified `dsh-v0.3.0-rc.4` (2026-12-18)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -80,7 +80,7 @@ node node_modules/dsh-scaffold/lib/verify/cli.js all .
 
 | Requisito | Rango compatible |
 |---|---|
-| DeepSeek Harness | `>=0.3.0-rc.4 <0.4.0-0` |
+| DeepSeek Harness | `>=0.3.0-rc.4 <0.5.0-0` |
 | Node.js | `>=24.9.0 <25` |
 | Formato de módulo | ESM + declaraciones TypeScript (`lib/*.d.ts`) |
 | Peer Dependencies opcionales | `@deepseek-ai/cordis`, `@deepseek-ai/dsh-session`, `@deepseek-ai/dsh-tools`, `@deepseek-ai/dsh-user-approval`, `@deepseek-ai/schemastery` |

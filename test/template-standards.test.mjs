@@ -31,7 +31,7 @@ describe('template placeholders', () => {
 
   it('declares license, engines.dsh and the files the entry standard requires', () => {
     expect(pkg.license).toBe('Apache-2.0')
-    expect(pkg.engines?.dsh).toBe('>=0.2.2-0 <0.4.0-0 || >=0.3.0-0 <0.4.0-0')
+    expect(pkg.engines?.dsh).toBe('>=0.2.2-0 <0.5.0-0 || >=0.3.0-0 <0.5.0-0')
     expect(pkg.files).toContain('LICENSE')
     expect(pkg.files).toContain('cordis.patch.yml')
     expect(pkg.files).toContain('SECURITY.md')
