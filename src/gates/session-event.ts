@@ -79,7 +79,9 @@ export function maybeAppendSessionEvent(
   data: unknown,
   gate: EventGate,
   warn?: (message: string) => void,
+  signal?: AbortSignal,
 ): unknown {
+  if (signal?.aborted) return undefined
   if (session === null || session === undefined) return undefined
   const decision = gate(type)
   if (!decision.append) return undefined

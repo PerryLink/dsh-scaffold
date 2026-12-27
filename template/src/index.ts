@@ -16,10 +16,12 @@
 
 import { ProviderRegistry } from 'dsh-scaffold/seam'
 
-/** Minimal structural Cordis context surface (substitute the real `Context`). */
+/** Minimal structural Cordis 4.x context surface (substitute the real `Context`). */
 interface Ctx {
-  /** Register a side effect that returns its disposer. */
-  effect(cb: () => () => void): void
+  /** Register a named side effect that returns its disposer. */
+  effect(cb: () => () => void, label?: string): void
+  /** Cordis 4.x Fiber lifecycle handle (signal aborts on plugin unload). */
+  fiber?: { readonly uid?: number | null; readonly signal?: AbortSignal }
   /** The plugin config as loaded from cordis.patch.yml. */
   config: Config
 }
@@ -79,10 +81,11 @@ export function apply(ctx: Ctx): void {
   // Provider seam: one registry per capability. The default implementation is
   // injected up front; optional backends register themselves through
   // `ctx.effect`, whose returned disposer removes them on stop/update.
+  if (ctx.fiber?.signal?.aborted) return
   const registry = new ProviderRegistry<MyCapability>({
     default: { name: 'default', impl: new DefaultCapability() },
   })
-  ctx.effect(() => registry.register('fast', new FastCapability()))
+  ctx.effect(() => registry.register('fast', new FastCapability()), `${name}: fast capability`)
 
   // -------------------------------------------------------------------------
   // Consumer
