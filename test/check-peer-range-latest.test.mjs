@@ -91,12 +91,15 @@ describe('satisfiesRange', () => {
     expect(satisfiesRange('0.3.1', CANONICAL)).toBe(true)
   })
 
-  it('does NOT admit future prerelease tuples or the 0.4 line (the reason the tripwire exists)', () => {
+  it('admits the 0.4 line but not future prerelease tuples or the 0.5 line', () => {
+    expect(satisfiesRange('0.4.0-alpha.1', CANONICAL)).toBe(true)
+    expect(satisfiesRange('0.4.0-rc.1', CANONICAL)).toBe(true)
+    expect(satisfiesRange('0.4.0', CANONICAL)).toBe(true)
     expect(satisfiesRange('0.1.8-rc.1', CANONICAL)).toBe(false)
     expect(satisfiesRange('0.3.1-rc.1', CANONICAL)).toBe(false)
-    expect(satisfiesRange('0.4.0-0', CANONICAL)).toBe(false)
-    expect(satisfiesRange('0.4.0-rc.1', CANONICAL)).toBe(false)
-    expect(satisfiesRange('0.4.0', CANONICAL)).toBe(false)
+    expect(satisfiesRange('0.4.1-rc.1', CANONICAL)).toBe(false)
+    expect(satisfiesRange('0.5.0-rc.1', CANONICAL)).toBe(false)
+    expect(satisfiesRange('0.5.0', CANONICAL)).toBe(false)
   })
 
   it('rejects unparseable input instead of throwing', () => {
@@ -133,15 +136,16 @@ describe('suggestedClause', () => {
     expect(satisfiesRange('0.3.0', oldFixed)).toBe(true)
     expect(satisfiesRange('0.4.0-rc.1', oldFixed)).toBe(false)
 
-    // Under Option B the ceiling is <0.4.0-0, so the next missing line is 0.4.0.
-    const nextSuggestion = suggestedClause('0.4.0-rc.1', CANONICAL)
-    expect(nextSuggestion).toBe('>=0.4.0-0 <0.5.0-0')
+    // The 0.4 clause is already in CANONICAL; the next missing line is 0.5.0.
+    expect(satisfiesRange('0.4.0-rc.1', CANONICAL)).toBe(true)
+    const nextSuggestion = suggestedClause('0.5.0-rc.1', CANONICAL)
+    expect(nextSuggestion).toBe('>=0.5.0-0 <0.6.0-0')
     const nextFixed = `${CANONICAL} || ${nextSuggestion}`
-    expect(satisfiesRange('0.4.0-rc.1', nextFixed)).toBe(true)
-    expect(satisfiesRange('0.4.0', nextFixed)).toBe(true)
-    expect(satisfiesRange('0.5.0-rc.1', nextFixed)).toBe(false)
+    expect(satisfiesRange('0.5.0-rc.1', nextFixed)).toBe(true)
+    expect(satisfiesRange('0.5.0', nextFixed)).toBe(true)
+    expect(satisfiesRange('0.6.0-rc.1', nextFixed)).toBe(false)
 
-    // A future tuple on a line already covered by the ceiling stays below it.
-    expect(suggestedClause('0.3.1-rc.1', CANONICAL)).toBe('>=0.3.1-0 <0.4.0-0')
+    // A future tuple on an already-covered line uses the current highest ceiling.
+    expect(suggestedClause('0.3.1-rc.1', CANONICAL)).toBe('>=0.3.1-0 <0.5.0-0')
   })
 })
