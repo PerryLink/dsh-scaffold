@@ -24,12 +24,15 @@
   "dependencies": {
     "dsh-scaffold": "^0.2.1"
   },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.0-rc.16 || ^4.3.0"
+  },
   "devDependencies": {
     "vitest": "^4.1.10"
   },
   "engines": {
-    "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.2-0 <0.5.0-0 || >=0.3.0-0 <0.5.0-0"
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": ">=0.3.0-0 <0.5.0-0 || >=0.4.0-0 <0.5.0-0"
   },
   "dsh": {
     "bundle": {
