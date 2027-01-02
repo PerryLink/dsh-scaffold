@@ -33,6 +33,7 @@
       "types": "./lib/verify/index.d.ts",
       "default": "./lib/verify/index.js"
     },
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
@@ -41,10 +42,16 @@
     "template",
     "cordis.patch.yml",
     "README.md",
-    "README.en.md",
-    "README.es.md",
-    "README.pt.md",
-    "README.hi.md",
+    "README-zh-TW.md",
+    "README-en.md",
+    "README-ja.md",
+    "README-ko.md",
+    "README-hi.md",
+    "README-es.md",
+    "README-pt.md",
+    "README-fr.md",
+    "README-de.md",
+    "README-ru.md",
     "CHANGELOG.md",
     "SECURITY.md",
     "THIRD_PARTY_NOTICES.md",
@@ -52,6 +59,7 @@
     "STANDARDS.md",
     "docs/*.md",
     "docs/assets/*",
+    "locale/*.json",
     "MIGRATION.md"
   ],
   "dsh": {
@@ -79,6 +87,7 @@
     ]
   },
   "scripts": {
+    "check": "pnpm run build && pnpm run typecheck:ci && pnpm test && pnpm run check:readmes && pnpm run verify:self-contained && pnpm run verify:artifacts",
     "check:readmes": "node scripts/check-readme-sync.mjs",
     "build": "node scripts/prepare.mjs",
     "prepare": "node scripts/prepare.mjs",

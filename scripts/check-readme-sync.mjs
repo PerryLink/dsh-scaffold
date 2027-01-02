@@ -1,15 +1,30 @@
-// Five-language README sync gate: every README must carry the same number of
-// `## ` sections as the Chinese source, state the install command, and contain
-// every configuration-table key. Section headings may be translated; the
-// Chinese file (README.md) is the source of truth.
+// 11-language README sync gate: verifies all 11 standard hyphenated READMEs exist,
+// share the same number of `## ` sections as README.md, carry the install command,
+// contain every configuration-table key, and include the canonical 11-language switcher.
 import { readFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const FILES = ['README.md', 'README.en.md', 'README.es.md', 'README.pt.md', 'README.hi.md']
+const FILES = [
+  'README.md',
+  'README-zh-TW.md',
+  'README-en.md',
+  'README-ja.md',
+  'README-ko.md',
+  'README-hi.md',
+  'README-es.md',
+  'README-pt.md',
+  'README-fr.md',
+  'README-de.md',
+  'README-ru.md',
+]
 const INSTALL_COMMAND = 'dsh plugin --profile web add dsh-scaffold'
-const HEADER_CELLS = new Set(['Key', 'Flag', 'Option', 'Name', 'Setting', 'Field', '键', '配置键', '配置项', '参数', '选项', '字段', 'Clave', 'Chave', 'कुंजी'])
+const HEADER_CELLS = new Set([
+  'Key', 'Flag', 'Option', 'Name', 'Setting', 'Field',
+  '键', '鍵', '配置键', '配置鍵', '配置项', '配置項', '参数', '參數', '选项', '選項', '字段', '欄位',
+  'キー', '設定', '키', '설정', 'Clave', 'Chave', 'Clé', 'Schlüssel', 'Ключ', 'कुंजी',
+])
 
 const failures = []
 const read = (file) => {
@@ -25,7 +40,7 @@ const sectionCount = (text) => (text.match(/^## /gmu) ?? []).length
 
 const configKeysOf = (text) => {
   const lines = text.split(/\r?\n/u)
-  const start = lines.findIndex(line => /^##\s+(?:Configuration|配置|Configuración|Configuração|कॉन्फ़िगरेशन)\s*$/u.test(line))
+  const start = lines.findIndex(line => /^##\s+(?:Configuration|配置|設定|설정|Configuración|Configuração|Konfiguration|Конфигурация|कॉन्फ़िगरेशन)\s*$/u.test(line))
   if (start === -1) return []
   const end = lines.findIndex((line, index) => index > start && /^##\s+/u.test(line))
   const section = lines.slice(start, end === -1 ? undefined : end)
@@ -43,6 +58,11 @@ const configKeysOf = (text) => {
     else keys.push(key)
   }
   return keys
+}
+
+const extractSwitcherTargets = (text) => {
+  const matches = [...text.matchAll(/\((README(?:-[a-zA-Z-]+)?\.md)\)/gu)]
+  return new Set(matches.map(match => match[1]))
 }
 
 const contents = FILES.map(read)
@@ -63,6 +83,12 @@ for (let index = 0; index < FILES.length; index++) {
   }
   for (const key of expectedKeys) {
     if (!text.includes(`\`${key}\``)) failures.push(`${file}: missing the config key \`${key}\``)
+  }
+  const switcherTargets = extractSwitcherTargets(text)
+  for (const requiredTarget of FILES) {
+    if (!switcherTargets.has(requiredTarget)) {
+      failures.push(`${file}: switcher missing link to ${requiredTarget}`)
+    }
   }
 }
 

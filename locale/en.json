@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH Plugin Scaffold",
+    "description": "Zero-runtime-dependency shared toolkit for PerryLink DeepSeek Harness plugins: pluggable Provider seam, fail-closed approval and session-event gates, mechanical verify CLI, and a three-role plugin skeleton.",
+    "detail": "docs/MARKET-en.md"
+  }
+}
